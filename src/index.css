@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+/* Sistema de diseño plano (ver DESIGN.md) con paleta navideña. */
+@theme {
+  --color-pine: #0c5a34; /* lienzo principal: el "cielo" de la portada */
+  --color-berry: #d62839; /* la esfera: superficie focal */
+  --color-gold: #ffd23f; /* lienzo de la galería */
+  --color-snow: #ffffff;
+  --color-ice: #a9dcf7;
+  --color-ink: #12301f; /* texto sobre oro y nieve */
+
+  --font-display: 'Changa One', 'Lilita One', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Arial, Helvetica, ui-sans-serif, system-ui, sans-serif;
+
+  --animate-pop: pop 0.5s ease-out;
+  --animate-pop-in: pop-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  --animate-bob: bob 1.4s ease-in-out infinite;
+
+  @keyframes pop {
+    0% {
+      scale: 1;
+    }
+    40% {
+      scale: 1.8;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+  @keyframes rise {
+    0% {
+      translate: 0 90px;
+      opacity: 0;
+    }
+    100% {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -6px;
+    }
+  }
+  @keyframes pop-in {
+    0% {
+      scale: 0.4;
+      opacity: 0;
+    }
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    min-width: 320px;
+    @apply bg-pine;
+  }
+  body {
+    @apply m-0 min-h-screen bg-pine font-sans text-snow;
+  }
+  button {
+    font: inherit;
+    background: none;
+    border: 0;
+    color: inherit;
+  }
+}

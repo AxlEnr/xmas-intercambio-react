@@ -185,6 +185,16 @@ export function initPuppetScene(gallery: HTMLElement, canvas: HTMLCanvasElement)
 
   function animate() {
     frame = requestAnimationFrame(animate);
+    try {
+      draw();
+    } catch (e) {
+      // Un fallo de dibujo (p. ej. contexto perdido en iPhone) no debe repetirse 60 veces por segundo ni tumbar la página.
+      cancelAnimationFrame(frame);
+      console.error('Se detuvo la animación de los personajes:', e);
+    }
+  }
+
+  function draw() {
     const t = clock.getElapsedTime();
     const canvasRect = canvas.getBoundingClientRect();
 
@@ -220,6 +230,15 @@ export function initPuppetScene(gallery: HTMLElement, canvas: HTMLCanvasElement)
     window.removeEventListener('resize', resize);
     resizeObserver.disconnect();
     cancelAnimationFrame(frame);
+    // renderer.dispose() no libera la geometría de las escenas: sin esto, cada cambio de lista deja memoria de GPU ocupada
+    // y Safari en iPhone termina cerrando la página.
+    for (const e of entries) {
+      e.scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
+      });
+    }
     // No llamar a forceContextLoss(): React StrictMode vuelve a montar el efecto sobre
     // el mismo <canvas> y getContext() devolvería un contexto ya perdido (sin render).
     renderer.dispose();

@@ -8,16 +8,15 @@ import { hasTaste, newColor, newTaste, type ColorEntry, type TasteEntry } from '
 import { navigate } from '../hooks/useRoute';
 import type { CharacterId } from '../three/types';
 import { CharacterStep } from './register/CharacterStep';
-import { ColorsStep } from './register/ColorsStep';
+import { DetailsStep } from './register/DetailsStep';
 import { DoneStep } from './register/DoneStep';
 import { NameStep } from './register/NameStep';
-import { TastesStep } from './register/TastesStep';
 
-const STEPS = ['Personaje', 'Nombre', 'Colores', 'Gustos'];
+const STEPS = ['Personaje', 'Nombre', 'Gustos'];
 /** Nevada más corta para pasar de un paso a otro (la de cambiar de página es más larga). */
 const STEP_SNOW = { duration: 2200 };
 
-/** Registro por pasos: Personaje → Nombre → Colores → Gustos → verificación → intercambio. */
+/** Registro por pasos: Personaje → Nombre → Colores y gustos → verificación → intercambio. */
 export function RegisterPage() {
   const { runWithSnow } = useSnowLoader();
   const { refresh } = useExchange();
@@ -34,8 +33,7 @@ export function RegisterPage() {
   const stepValid = [
     characterId !== null,
     name.trim() !== '',
-    colors.some((c) => c.value.trim() !== ''),
-    tastes.some(hasTaste),
+    colors.some((c) => c.value.trim() !== '') && tastes.some(hasTaste),
   ];
 
   const go = (to: number) =>
@@ -112,22 +110,12 @@ export function RegisterPage() {
         />
       )}
       {step === 2 && (
-        <ColorsStep
-          key="colors"
+        <DetailsStep
+          key="details"
           colors={colors}
-          onChange={setColors}
-          lastAdded={lastAdded}
-          onAdded={setLastAdded}
-          onBack={back}
-          onNext={next}
-          showError={touched}
-        />
-      )}
-      {step === 3 && (
-        <TastesStep
-          key="tastes"
           tastes={tastes}
-          onChange={setTastes}
+          onColorsChange={setColors}
+          onTastesChange={setTastes}
           lastAdded={lastAdded}
           onAdded={setLastAdded}
           onBack={back}
@@ -135,7 +123,7 @@ export function RegisterPage() {
           showError={touched}
         />
       )}
-      {step === 4 && characterId && (
+      {step === 3 && characterId && (
         <DoneStep
           key="done"
           characterId={characterId}

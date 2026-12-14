@@ -21,6 +21,6 @@ let counter = 0;
 const nextId = () => `e${++counter}`;
 
 export const newColor = (): ColorEntry => ({ id: nextId(), value: '' });
-export const newTaste = (): TasteEntry => ({ id: nextId(), mode: 'text', text: '', photos: [] });
+export const newTaste = (): TasteEntry => ({ id: nextId(), mode: 'photo', text: '', photos: [] });
 
 export const hasTaste = (t: TasteEntry) => (t.mode === 'text' ? t.text.trim() !== '' : t.photos.length > 0);

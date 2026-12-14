@@ -11,6 +11,29 @@
     <title>Intercambio navideño familiar 2026</title>
   </head>
   <body>
+    <script>
+      // Visor de errores: muestra en pantalla cualquier error que no atrape React (carga del JS, promesas, eventos).
+      (function () {
+        var shown = false;
+        function show(msg) {
+          if (shown) return;
+          shown = true;
+          var d = document.createElement('div');
+          d.setAttribute('role', 'alert');
+          d.style.cssText =
+            'position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:60vh;overflow:auto;background:#d62839;color:#fff;font:13px/1.4 Arial,sans-serif;padding:12px 16px;white-space:pre-wrap;word-break:break-word';
+          d.textContent = 'Error (toma captura y envíala):\n' + msg + '\n' + navigator.userAgent;
+          (document.body || document.documentElement).appendChild(d);
+        }
+        window.addEventListener('error', function (e) {
+          show((e.message || 'Error') + (e.filename ? '\n' + e.filename + ':' + e.lineno : ''));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          show('Promesa rechazada: ' + (r && r.message ? r.message : String(r)));
+        });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

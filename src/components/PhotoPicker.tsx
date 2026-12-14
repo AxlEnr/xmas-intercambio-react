@@ -26,7 +26,7 @@ export function PhotoThumbs({ files, onRemove }: { files: File[]; onRemove?: (in
               type="button"
               aria-label={`Quitar foto ${i + 1}`}
               onClick={() => onRemove(i)}
-              className="absolute right-1 top-1 grid size-7 cursor-pointer place-items-center rounded-[1440px] bg-berry font-display text-lg leading-none text-snow focus-visible:outline-4 focus-visible:outline-snow"
+              className="absolute right-0.5 top-0.5 grid size-10 cursor-pointer place-items-center rounded-[1440px] bg-berry font-display text-lg leading-none text-snow focus-visible:outline-4 focus-visible:outline-snow"
             >
               <span aria-hidden="true">×</span>
             </button>

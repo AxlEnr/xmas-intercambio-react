@@ -1,9 +1,33 @@
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { buildCardImage } from '../data/cardImage';
 import type { Participant } from '../data/contract';
+import { fetchImage, saveImage, slug } from '../data/saveImage';
 
 /** La carta: nombre de la persona que te tocó, sus colores y sus gustos (texto y fotos). */
 export function Letter({ target, onClose }: { target: Participant; onClose: () => void }) {
   const texts = target.tastes.flatMap((t) => (t.kind === 'text' ? [t.text] : []));
+  const [busy, setBusy] = useState<string | null>(null);
+  const [problem, setProblem] = useState('');
+
+  const run = async (key: string, job: () => Promise<unknown>) => {
+    setBusy(key);
+    setProblem('');
+    try {
+      await job();
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : 'No se pudo guardar.');
+    } finally {
+      setBusy(null);
+    }
+  };
+  const saveCard = () =>
+    run('card', async () => saveImage(await buildCardImage(target), `carta-${slug(target.name)}.png`));
+  const savePhoto = (url: string, i: number) =>
+    run(`p${i}`, async () => {
+      const blob = await fetchImage(url);
+      await saveImage(blob, `${slug(target.name)}-foto-${i + 1}.${blob.type.includes('png') ? 'png' : 'jpg'}`);
+    });
   const photos = target.tastes.flatMap((t) => (t.kind === 'photo' ? t.photos : []));
 
   // Portal al body: queda por encima del canvas de Three.js (z-20) sin quedar atrapada en otra sección.
@@ -50,18 +74,40 @@ export function Letter({ target, onClose }: { target: Participant; onClose: () =
           </ul>
         )}
         {photos.length > 0 && (
-          <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-2 p-0">
+          <ul className="m-0 mt-3 flex list-none flex-col gap-4 p-0">
             {photos.map((src, i) => (
-              <li key={i} className="aspect-square bg-ink/10">
+              <li key={i} className="flex flex-col gap-2">
                 <img
                   src={src}
                   alt={`Foto ${i + 1} de lo que le gusta a ${target.name}`}
                   loading="lazy"
-                  className="size-full object-cover"
+                  className="max-h-[70svh] w-full bg-ink/10 object-contain"
                 />
+                <button
+                  type="button"
+                  onClick={() => void savePhoto(src, i)}
+                  disabled={busy !== null}
+                  className="min-h-11 cursor-pointer self-center px-3 text-xs uppercase text-berry underline underline-offset-4 disabled:opacity-50"
+                >
+                  {busy === `p${i}` ? 'Guardando…' : `↓ Descargar foto ${i + 1}`}
+                </button>
               </li>
             ))}
           </ul>
+        )}
+
+        <button
+          type="button"
+          onClick={() => void saveCard()}
+          disabled={busy !== null}
+          className="mt-6 min-h-12 w-full cursor-pointer bg-berry px-5 py-3 font-display text-xl uppercase leading-none text-snow hover:bg-pine disabled:opacity-60"
+        >
+          {busy === 'card' ? 'Preparando imagen…' : '↓ Guardar mi carta como imagen'}
+        </button>
+        {problem && (
+          <p role="alert" className="m-0 mt-3 bg-berry px-3 py-2 text-sm text-snow">
+            {problem}
+          </p>
         )}
 
         <p className="m-0 mt-6 text-center text-xs uppercase text-ink/60">Es un secreto: ¡no se lo digas! 🤫</p>

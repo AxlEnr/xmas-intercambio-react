@@ -13,6 +13,8 @@ interface Props {
   me: PublicParticipant;
   participants: PublicParticipant[];
   roundId: number;
+  /** Hay una barra fija arriba (cambiar de persona): se baja lo que va en la esquina. */
+  withBar?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface Props {
  * 3) al salir aparece el personaje de tu pareja con una carta.
  * La ceremonia completa se ve una vez por ronda en cada dispositivo; después se entra directo a la carta.
  */
-export function Ceremony({ me, participants, roundId }: Props) {
+export function Ceremony({ me, participants, roundId, withBar = false }: Props) {
   const { runWithSnow } = useSnowLoader();
   const [stage, setStage] = useState<'ring' | 'reveal'>(() => (getSeenRound(me.id) === roundId ? 'reveal' : 'ring'));
   const [result, setResult] = useState<ResultResponse | null>(null);
@@ -61,7 +63,9 @@ export function Ceremony({ me, participants, roundId }: Props) {
   return (
     <>
       <RingScene ids={participants.map((p) => p.characterId)} />
-      <div className="pointer-events-none relative z-30 flex min-h-svh flex-col items-center justify-between px-4 pb-10 pt-24 text-center">
+      <div
+        className={`pointer-events-none relative z-30 flex min-h-svh flex-col items-center justify-between px-4 pb-10 text-center ${withBar ? 'pt-28' : 'pt-24'}`}
+      >
         <h1 className="m-0 -rotate-2 animate-pop-in font-display text-[clamp(34px,10vw,72px)] font-normal uppercase leading-[.85]">
           ¡Todos a<br />
           la ronda!
@@ -73,7 +77,7 @@ export function Ceremony({ me, participants, roundId }: Props) {
       <button
         type="button"
         onClick={toReveal}
-        className="fixed right-4 top-3 z-[70] cursor-pointer px-3 py-2 text-sm uppercase text-snow underline-offset-4 hover:underline"
+        className={`fixed right-4 z-[70] cursor-pointer px-3 py-2 text-sm uppercase text-snow underline-offset-4 hover:underline ${withBar ? 'top-[4.75rem]' : 'top-3'}`}
       >
         Saltar ›
       </button>

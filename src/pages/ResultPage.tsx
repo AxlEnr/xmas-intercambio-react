@@ -1,6 +1,7 @@
 import { Ceremony } from '../ceremony/Ceremony';
 import { useSnowLoader } from '../components/SnowLoaderProvider';
 import { useExchange } from '../hooks/useExchange';
+import { SwitchPersonBar } from '../components/SwitchPersonBar';
 import { useMe } from '../hooks/useMe';
 import { navigate } from '../hooks/useRoute';
 
@@ -8,7 +9,8 @@ import { navigate } from '../hooks/useRoute';
 export function ResultPage() {
   const { state, error } = useExchange();
   const { runWithSnow } = useSnowLoader();
-  const { me } = useMe();
+  const { me, others } = useMe();
+  const withBar = state?.status === 'started' && !!me && others.length > 0;
   const home = () => runWithSnow(() => navigate('/'));
 
   let body;
@@ -28,7 +30,13 @@ export function ResultPage() {
     );
   } else {
     body = (
-      <Ceremony key={`${state.roundId}-${me.id}`} me={me} participants={state.participants} roundId={state.roundId} />
+      <Ceremony
+        key={`${state.roundId}-${me.id}`}
+        me={me}
+        participants={state.participants}
+        roundId={state.roundId}
+        withBar={withBar}
+      />
     );
   }
 
@@ -37,11 +45,12 @@ export function ResultPage() {
       <button
         type="button"
         onClick={home}
-        className="absolute left-4 top-4 z-40 cursor-pointer py-2 text-sm uppercase after:mx-auto after:mt-0.5 after:block after:h-[3px] after:w-5 after:bg-snow after:opacity-0 after:content-[''] hover:after:opacity-100 focus-visible:after:opacity-100"
+        className={`absolute left-4 z-40 ${withBar ? 'top-[4.75rem]' : 'top-4'} cursor-pointer py-2 text-sm uppercase after:mx-auto after:mt-0.5 after:block after:h-[3px] after:w-5 after:bg-snow after:opacity-0 after:content-[''] hover:after:opacity-100 focus-visible:after:opacity-100`}
       >
         ← Inicio
       </button>
       {body}
+      {withBar && <SwitchPersonBar me={me} others={others} roundId={state?.roundId ?? 0} />}
     </main>
   );
 }

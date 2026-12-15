@@ -26,7 +26,7 @@ export function Reveal({ result, error, onReplay }: Props) {
   }
 
   return (
-    <section className="relative z-10 m-auto flex w-full max-w-md flex-col items-center gap-5 px-4 pb-10 pt-20 text-center">
+    <section className="relative z-10 m-auto flex w-full max-w-md flex-col items-center gap-5 px-4 pb-10 pt-32 text-center">
       <h1 className="m-0 -rotate-2 font-display text-[clamp(34px,9vw,60px)] font-normal uppercase leading-[.85]">
         ¡Tu pareja
         <br />

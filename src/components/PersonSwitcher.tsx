@@ -30,10 +30,10 @@ export function PersonSwitcher({
         disabled={!hasMenu}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="cursor-pointer py-2 text-sm uppercase disabled:cursor-default"
+        className="min-h-11 cursor-pointer bg-ink px-3 py-2 text-sm uppercase text-snow disabled:cursor-default"
       >
         Eres {me.name}
-        {hasMenu && <span className="ml-2 underline underline-offset-4">Cambiar</span>}
+        {hasMenu && <span className="ml-2 text-gold">⇄ Cambiar</span>}
       </button>
 
       {open && (
@@ -46,7 +46,7 @@ export function PersonSwitcher({
                   switchTo(p.id);
                   setOpen(false);
                 }}
-                className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 px-3 py-2 text-left text-sm uppercase hover:bg-snow/10"
+                className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-3 py-2 text-left text-sm uppercase hover:bg-snow/10"
               >
                 <span className="font-display text-xl normal-case leading-none">{p.name}</span>
                 <span className="text-xs text-snow/60">{nameFor(p.characterId)}</span>
